@@ -16,7 +16,7 @@ if (keystorePropertiesFile.exists()) {
 val hasReleaseKeystore = keystorePropertiesFile.exists() &&
     keystoreProperties.getProperty("storeFile")?.let { file(it).exists() } == true
 
-android {
+configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.solara.spanish"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
