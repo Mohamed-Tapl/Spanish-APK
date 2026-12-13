@@ -1,0 +1,70 @@
+name: Build Solara Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Validate, Test & Build Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Hydrate Gradle Wrapper & Offline Font Assets
+        run: |
+          if [ ! -f android/gradlew ] || [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
+            flutter create --platforms=android --org com.solara.spanish --project-name solara /tmp/solara_tpl
+            mkdir -p android/gradle/wrapper
+            cp /tmp/solara_tpl/android/gradlew android/gradlew
+            cp /tmp/solara_tpl/android/gradlew.bat android/gradlew.bat
+            cp /tmp/solara_tpl/android/gradle/wrapper/gradle-wrapper.jar android/gradle/wrapper/gradle-wrapper.jar
+            chmod +x android/gradlew
+            rm -rf /tmp/solara_tpl
+          fi
+          mkdir -p assets/google_fonts
+          curl -sSL -o assets/google_fonts/PlusJakartaSans-Regular.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/static/PlusJakartaSans-Regular.ttf" || true
+          curl -sSL -o assets/google_fonts/PlusJakartaSans-Medium.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/static/PlusJakartaSans-Medium.ttf" || true
+          curl -sSL -o assets/google_fonts/PlusJakartaSans-SemiBold.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/static/PlusJakartaSans-SemiBold.ttf" || true
+          curl -sSL -o assets/google_fonts/PlusJakartaSans-Bold.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/static/PlusJakartaSans-Bold.ttf" || true
+          curl -sSL -o assets/google_fonts/Cairo-Regular.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/cairo/static/Cairo-Regular.ttf" || true
+          curl -sSL -o assets/google_fonts/Cairo-SemiBold.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/cairo/static/Cairo-SemiBold.ttf" || true
+          curl -sSL -o assets/google_fonts/Cairo-Bold.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/cairo/static/Cairo-Bold.ttf" || true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Validate offline datasets
+        run: dart run tool/validate_datasets.dart
+
+      - name: Run Flutter analyzer
+        run: flutter analyze
+
+      - name: Run unit and integration tests
+        run: flutter test
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload Solara APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Solara-Spanish-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
