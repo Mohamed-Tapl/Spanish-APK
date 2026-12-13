@@ -151,10 +151,10 @@ class _BossExamScreenState extends ConsumerState<BossExamScreen> {
         );
       } else if (verbs.isNotEmpty) {
         final v = verbs[(i ~/ 3) % verbs.length];
-        final tenses = VerbConjugations.tenseKeys;
+        const tenses = VerbConjugations.tenseKeys;
         final tense = tenses[i % tenses.length];
         final tMap = v.conjugations!.byTense(tense);
-        final pronouns = VerbConjugations.pronounOrder;
+        const pronouns = VerbConjugations.pronounOrder;
         final pron = pronouns[(i + widget.milestone.order) % pronouns.length];
         final form = tMap[pron] ?? v.spanish;
         built.add(

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite/sqflite.dart' show Sqflite;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:solara/core/database/app_database.dart';
 import 'package:solara/data/models/word_entry.dart';
@@ -92,7 +93,7 @@ void main() {
         now: day2,
       );
       expect(await missionRepo.getRetryQueueCount(), 0);
-      final finalPdCount = firstIntValue(
+      final finalPdCount = Sqflite.firstIntValue(
         await appDb.db.rawQuery('SELECT COUNT(*) FROM personal_dictionary'),
       );
       expect(finalPdCount, 12);

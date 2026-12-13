@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart' show Sqflite;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:solara/core/database/app_database.dart';
 import 'package:solara/core/services/backup_service.dart';
@@ -107,7 +108,7 @@ void main() {
       // Wipe progress
       await backupSvc.resetAllUserProgress(prefs);
       expect(
-        firstIntValue(
+        Sqflite.firstIntValue(
           await db.db.rawQuery('SELECT COUNT(*) FROM personal_dictionary'),
         ),
         0,

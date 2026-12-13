@@ -184,8 +184,8 @@ class _MilestoneNodeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.solaraColors;
-    final bool passed = milestone.bossExamPassed as bool;
-    final bool unlocked = milestone.isUnlocked as bool;
+    final bool passed = milestone.bossExamPassed;
+    final bool unlocked = milestone.isUnlocked;
     final Color nodeColor = passed
         ? palette.mastery
         : unlocked

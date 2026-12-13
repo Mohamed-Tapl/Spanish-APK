@@ -113,22 +113,18 @@ class BackupService {
     required SharedPreferences prefs,
     required Future<void> Function(AppSettings) onSettingsRestored,
   }) async {
-    final List<PlatformFile> files = await FilePicker.platform.pickFiles(
+    final List<PlatformFile> files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['json'],
-      withData: true,
     );
     if (files.isEmpty) return null;
 
     final picked = files.first;
-    String jsonText;
-    if (picked.bytes != null) {
-      jsonText = utf8.decode(picked.bytes!);
-    } else if (picked.path != null) {
-      jsonText = await File(picked.path!).readAsString();
-    } else {
+    final String? path = picked.path;
+    if (path == null || path.isEmpty) {
       throw const FormatException('Unable to read selected backup file.');
     }
+    final String jsonText = await File(path).readAsString();
 
     return restoreFromJsonString(
       jsonText: jsonText,
